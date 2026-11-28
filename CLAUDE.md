@@ -13,15 +13,17 @@ devtools::build_readme()
 
 ## Project tracking (cairn)
 
-This repo uses the cairn plugin. Before you act on any request, classify it and route it.
-A cairn skill must fire before the tracking rulebook loads. Work started in plain conversation bypasses the work tiers and the git model. Classify first:
+This repo uses the cairn plugin. Work goes through its `/cairn` skill:
 
-- Trivial (no runtime surface: a typo, a comment, a tracking edit): commit directly to the default branch.
-- User-visible bug: invoke `/hotfix`.
-- New work, a design decision, or more than one sitting: invoke `/milestone-plan`, then `/milestone-implement`, then `/milestone-review`.
-- Status, "what's next", or unsure which tier: invoke `/milestone`.
-- Never implement code on the default branch outside a milestone or hotfix branch. The user must give explicit approval at the review gate before anything reaches it.
+- **Any request**: `/cairn start`. It handles a trivial edit itself (no
+  runtime surface: a typo, a comment, a ROADMAP row), and it plans anything
+  else on a branch and takes it to review.
+- **Work in flight**: `/cairn resume` picks it up, and `/cairn review` ships it.
+- **Status or "what's next"**: `/cairn status`.
 
-If the request is anything but trivial, invoke the skill first so the full rulebook loads. The rulebook is the plugin's `skills/shared/tracking-rules.md`. Do not reconstruct the rules here from memory.
-All project state lives under `cairn/`. Architecture goes to DESIGN, status to ROADMAP, tasks to milestone files, decisions to DECISIONS, lessons to LESSONS, and history to archive and git.
-Never record status or TODOs in this file. Claude's persistent memory never holds project state. The `cairn/` files win any conflict.
+Never build on the default branch. Nothing reaches it without the user's
+approval at the merge question, or for a trivial edit their request.
+
+Candidates are in `cairn/ROADMAP.md`, and the toolchain commands are in
+`cairn/PROFILE.md`. Plans live outside the repo, in the home folder that
+`/cairn status` prints. Never record status or TODOs in this file.
