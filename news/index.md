@@ -2,6 +2,8 @@
 
 ## rlmstudio 0.4.0
 
+CRAN release: 2026-11-20
+
 ### Breaking changes
 
 - [`list_instances()`](https://jmgirard.github.io/rlmstudio/reference/list_instances.md)

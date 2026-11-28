@@ -46,7 +46,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.4.0" id="rlmstudio-040">rlmstudio 0.4.0<a class="anchor" aria-label="anchor" href="#rlmstudio-040"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.4.0" id="rlmstudio-040">rlmstudio 0.4.0<a class="anchor" aria-label="anchor" href="#rlmstudio-040"></a></h2><p class="text-muted">CRAN release: 2026-11-20</p>
 <div class="section level3">
 <h3 id="breaking-changes-0-4-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-4-0"></a></h3>
 <ul><li><p><code><a href="../reference/list_instances.html">list_instances()</a></code> has a new fifth column, <code>remaining_ttl_seconds</code>, so each load configuration column moves one position to the right. This double column holds the <code>remaining_ttl_seconds</code> that the model list gives for each instance. If the field is absent or <code>null</code>, the column holds <code>NA</code>. In LM Studio 0.4.26+4, an instance loaded with no ttl has no such field, so it holds <code>NA</code>. If <code><a href="../reference/list_instances.html">list_instances()</a></code> finds no instance, the zero-row frame also has this column. A load configuration field named <code>remaining_ttl_seconds</code> now gives the column <code>config.remaining_ttl_seconds</code>. The check covers loaded instances of a model whose type is in <code>type</code>. If such a <code>remaining_ttl_seconds</code> is not a number or <code>null</code>, the call aborts with <code>rlmstudio_bad_response</code>.</p></li>
