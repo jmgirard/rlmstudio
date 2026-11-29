@@ -252,7 +252,9 @@ echo_outcome <- function(port) {
     error = function(cnd) cnd
   )
   if (!inherits(out, "error")) {
-    "binds"
+    # A program that holds the port and answers in HTTP gets the request in
+    # place of the echo server, and then the result holds no method.
+    if (is.null(out$method)) "other" else "binds"
   } else if (identical(conditionMessage(out), "Failed to create server")) {
     "no-bind"
   } else {
