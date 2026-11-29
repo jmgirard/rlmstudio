@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rlmstudio</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,10 @@
       <small>Source: <a href="https://github.com/jmgirard/rlmstudio/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="rlmstudio-development-version">rlmstudio (development version)<a class="anchor" aria-label="anchor" href="#rlmstudio-development-version"></a></h2>
+<ul><li>rlmstudio 0.4.0 failed its tests on CRAN’s Windows checks (r-devel-windows-x86_64 and r-oldrel-windows-x86_64), and this release fixes those tests. The curl package 8.2.0 changed <code><a href="https://rdrr.io/pkg/curl/man/curl_echo.html" class="external-link">curl::curl_echo()</a></code>, which <code><a href="https://httr2.r-lib.org/reference/req_dry_run.html" class="external-link">httr2::req_dry_run()</a></code> uses, to start its echo server on 127.0.0.1 and not on 0.0.0.0, as 8.1.0 and earlier did. Two tests of a dry-run helper that lives only in the package’s tests assumed the old address. Each of those tests now first checks what <code><a href="https://rdrr.io/pkg/curl/man/curl_echo.html" class="external-link">curl::curl_echo()</a></code> does on the port it uses, and skips on a machine where the case it covers cannot happen. Only the tests change, not any function you call.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.4.0" id="rlmstudio-040">rlmstudio 0.4.0<a class="anchor" aria-label="anchor" href="#rlmstudio-040"></a></h2><p class="text-muted">CRAN release: 2026-11-20</p>
 <div class="section level3">
