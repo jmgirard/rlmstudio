@@ -184,10 +184,11 @@ request_body_text <- function(req, seconds = 30) {
 # reads a request goes through here. With curl 8.0.0 and httr2 1.3.0,
 # req_dry_run() calls curl::curl_echo(). That function takes a port from
 # find_port(), which shuffles 1024:49151 with sample() on each call. It starts
-# an echo server on 0.0.0.0 at that port and sends the request to 127.0.0.1
-# there. A program that listens on 127.0.0.1 alone at that port does not stop
-# find_port(), and on macOS the echo server binds too. The request then goes
-# to that program. If it answers in HTTP, the result holds no method, path, or
+# an echo server at that port, on 0.0.0.0 up to curl 8.1.0 and on 127.0.0.1
+# from curl 8.2.0, and sends the request to 127.0.0.1 there. A program that
+# listens on 127.0.0.1 alone at that port does not stop find_port(), and on
+# macOS an echo server on 0.0.0.0 binds too. The request then goes to that
+# program. If it answers in HTTP, the result holds no method, path, or
 # body. If it closes the connection, sends text that is not HTTP, or never
 # replies, the dry run stops with a curl error. Each try gets `seconds`, so a
 # program that never replies ends the try with curl's timeout error. If the
@@ -233,6 +234,30 @@ request_dry_run <- function(req, redact_headers = TRUE, tries = 5L,
     },
     call. = FALSE
   )
+}
+
+# What curl::curl_echo() does at `port` now: "binds" when its echo server
+# starts there and receives the request, "no-bind" when the server cannot
+# start, and "other" for any other error, such as curl's timeout when a program
+# that holds the port never replies. The address the echo server binds depends
+# on the curl version, and whether that bind succeeds over a held port depends
+# on the OS, so a test that needs one outcome asks for it here.
+echo_outcome <- function(port) {
+  require_httpuv()
+  handle <- curl::new_handle(
+    url = "http://localhost/", timeout = 2, noproxy = "*"
+  )
+  out <- tryCatch(
+    curl::curl_echo(handle, port = port, progress = FALSE),
+    error = function(cnd) cnd
+  )
+  if (!inherits(out, "error")) {
+    "binds"
+  } else if (identical(conditionMessage(out), "Failed to create server")) {
+    "no-bind"
+  } else {
+    "other"
+  }
 }
 
 # Mock httr2::req_perform() for the calling test so that any request at all
