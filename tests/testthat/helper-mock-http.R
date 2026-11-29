@@ -236,19 +236,25 @@ request_dry_run <- function(req, redact_headers = TRUE, tries = 5L,
   )
 }
 
-# What curl::curl_echo() does at `port` now: "binds" when its echo server
-# starts there and receives the request, "no-bind" when the server cannot
-# start, and "other" for any other error, such as curl's timeout when a program
-# that holds the port never replies. The address the echo server binds depends
-# on the curl version, and whether that bind succeeds over a held port depends
-# on the OS, so a test that needs one outcome asks for it here.
+# What one dry run does when curl::curl_echo() gets `port`: "binds" when its
+# echo server starts there and receives the request, "no-bind" when the server
+# cannot start, and "other" for any other result, such as curl's timeout when a
+# program that holds the port never replies. The address the echo server binds
+# depends on the curl version, and whether that bind succeeds over a held port
+# depends on the OS, so a test that needs one outcome asks for it here. The
+# dry run goes through httr2, as every test's does, because DESCRIPTION does
+# not list curl.
 echo_outcome <- function(port) {
   require_httpuv()
-  handle <- curl::new_handle(
-    url = "http://localhost/", timeout = 2, noproxy = "*"
+  testthat::local_mocked_bindings(
+    find_port = function(...) port,
+    .package = "curl"
   )
+  req <- httr2::request("http://localhost/") |>
+    httr2::req_timeout(2) |>
+    httr2::req_options(noproxy = "*")
   out <- tryCatch(
-    curl::curl_echo(handle, port = port, progress = FALSE),
+    httr2::req_dry_run(req, quiet = TRUE),
     error = function(cnd) cnd
   )
   if (!inherits(out, "error")) {
