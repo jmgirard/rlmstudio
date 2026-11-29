@@ -1,3 +1,7 @@
+# rlmstudio (development version)
+
+* rlmstudio 0.4.0 failed its tests on CRAN's Windows checks (r-devel-windows-x86_64 and r-oldrel-windows-x86_64), and this release fixes those tests. The curl package 8.2.0 changed `curl::curl_echo()`, which `httr2::req_dry_run()` uses, to start its echo server on 127.0.0.1 and not on 0.0.0.0, as 8.1.0 and earlier did. Two tests of a dry-run helper that lives only in the package's tests assumed the old address. Each of those tests now first checks what `curl::curl_echo()` does on the port it uses, and skips on a machine where the case it covers cannot happen. Only the tests change, not any function you call.
+
 # rlmstudio 0.4.0
 
 ## Breaking changes

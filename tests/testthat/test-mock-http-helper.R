@@ -117,11 +117,16 @@ test_that("request_target() reads a request when another program holds the first
   expect_identical(tries$n, 2L)
 })
 
-# A port held on all addresses makes the echo server's own bind fail, which is
-# another outcome the dry-run helper tries again on.
+# A port held on all addresses can make the echo server's own bind fail, which
+# is another outcome the dry-run helper tries again on. With curl 8.2.0 on
+# macOS and Windows, the echo server binds 127.0.0.1 over such a port and gets
+# the request, so there the test is skipped.
 test_that("request_target() reads a request when the echo server cannot bind the first port", {
   require_httpuv()
   held <- local_listener()
+  if (!identical(echo_outcome(held), "no-bind")) {
+    skip("The echo server binds over a port held on all addresses here.")
+  }
   spare <- free_port(setdiff(20000:40000, held))
   tries <- local_dry_run_ports(function(n) if (n == 1L) held else spare)
   req <- httr2::request("http://localhost:1234/v1/models/load") |>
@@ -135,9 +140,10 @@ test_that("request_target() reads a request when the echo server cannot bind the
 })
 
 # An httpuv handler that returns NULL sends no reply, as a program that does
-# not speak HTTP can do. On macOS the echo server binds over the held port, so
-# the request reaches that program and the first try ends with curl's timeout
-# error. On Linux the echo server cannot bind the held port, so the first try
+# not speak HTTP can do. On macOS with curl 8.1.0 or earlier, the echo server
+# binds 0.0.0.0 over the held port, so the request reaches that program and
+# the first try ends with curl's timeout error. On Linux, and from curl 8.2.0
+# on every OS, the echo server cannot bind the held port, so the first try
 # ends with httpuv's "Failed to create server". The dry-run helper tries again
 # after either one.
 test_that("request_target() reads a request when the program on the first dry-run port never replies", {
@@ -284,7 +290,8 @@ test_that("the dry-run helper keeps curl's error when the request itself is at f
 # Each try must end before the time limit of request_body_text() does. A limit
 # that fires inside the dry run can halt R, so here every try lands on a
 # program that never replies, under a limit of 3 seconds. Linux refuses the
-# echo server's bind over the held port, so there no try reaches the program
+# echo server's bind over the held port, and so does every OS from curl 8.2.0,
+# whose echo server binds 127.0.0.1 itself. There no try reaches the program
 # and the test is skipped.
 test_that("request_body_text() spreads its time limit over the dry-run tries", {
   testthat::skip_on_cran()
@@ -292,14 +299,9 @@ test_that("request_body_text() spreads its time limit over the dry-run tries", {
   held <- free_port()
   id <- httpuv::startServer("127.0.0.1", held, list(call = function(req) NULL))
   withr::defer(httpuv::stopServer(id))
-  echo <- tryCatch(
-    httpuv::startServer("0.0.0.0", held, list(call = function(req) NULL)),
-    error = function(cnd) NULL
-  )
-  if (is.null(echo)) {
+  if (!identical(echo_outcome(held), "other")) {
     skip("The echo server cannot bind a port that 127.0.0.1 holds here.")
   }
-  httpuv::stopServer(echo)
   tries <- local_dry_run_ports(function(n) held)
   req <- httr2::request("http://localhost:1234/v1/chat") |>
     httr2::req_body_raw('{"model": "m"}', type = "application/json")
