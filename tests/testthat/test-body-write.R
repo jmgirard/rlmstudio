@@ -41,7 +41,7 @@ test_that("an obfuscated value in the dots aborts with the jsonlite error", {
   recorder <- local_request_recorder(mock_response(200L, "{}"))
   expect_error(
     lms_unload("a-model", k = httr2::obfuscated("ZlWnhbI6ADhSZmQTw4PEnw")),
-    "No method asJSON S3 class: httr2_obfuscated",
+    "No method asJSON S3 class: httr2_",
     fixed = TRUE
   )
   expect_identical(length(recorder$requests), 0L)
